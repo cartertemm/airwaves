@@ -1241,7 +1241,7 @@ class Receiver:
 		band = band_for(freq_mhz, self.bands)
 		if band is None:
 			raise ValueError(f"{freq_mhz} MHz is not in a supported band")
-		freq_mhz = round(freq_mhz, 3)
+		freq_mhz = round(freq_mhz, 4)
 		self.retune(band, freq_mhz, round(freq_mhz * 1e6) - TUNE_OFFSET)
 
 	def retune(self, band, freq_mhz, center_freq):
@@ -1389,7 +1389,7 @@ class Receiver:
 		band = band_for(self.freq_mhz, self.bands)
 		count = round((band.max_mhz - band.min_mhz) / band.step_mhz) + 1
 		start = round((self.freq_mhz - band.min_mhz) / band.step_mhz)
-		channels = (round(band.min_mhz + (start + direction * i) % count * band.step_mhz, 3) for i in range(1, count))
+		channels = (round(band.min_mhz + (start + direction * i) % count * band.step_mhz, 4) for i in range(1, count))
 		# Room for the measured channel and its neighbors two steps away.
 		margin = 2 * band.step_mhz * 1e6 + band.half_width
 		center = None

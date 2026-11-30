@@ -73,6 +73,15 @@ def test_receiver_sets_the_ppm_correction(monkeypatch):
 	receiver.stop()
 
 
+def test_tune_keeps_four_decimals(monkeypatch):
+	monkeypatch.setattr(sdr.pyaudio, "PyAudio", NoSoundCard)
+	monkeypatch.setattr(sdr, "RtlSdr", FakeRtlSdr)
+	receiver = sdr.Receiver(0, 97.9, "us")
+	receiver.tune(162.4125)
+	assert receiver.freq_mhz == 162.4125
+	receiver.stop()
+
+
 class BrokenDemodulator:
 	def __init__(self, band):
 		self.band = band
