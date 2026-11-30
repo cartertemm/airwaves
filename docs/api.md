@@ -23,8 +23,8 @@ receiver.stop()
 | `list_devices()` | Returns the connected dongles, each with `index`, `name`, and `serial`. |
 | `Receiver(device_index, freq_mhz, region=None, gain="auto", ppm=0)` | Opens a dongle. `region` is `"us"` or `"eu"`. Without it, the receiver uses `detect_region()`, which reads the system's country setting. `gain` is `"auto"` or the tuner gain in dB. `ppm` corrects the dongle's frequency error. |
 | `start()`, `stop()` | Start and stop the dongle and audio. |
-| `tune(freq_mhz)`, `freq_mhz` | Change and read the frequency. AM, shortwave, FM, aviation, and NOAA frequencies all work. Other frequencies raise `ValueError`. |
-| `band` | The current band, `airwaves.AM`, `airwaves.SW`, `airwaves.FM`, `airwaves.AIR`, or `airwaves.NOAA`. While ACARS decodes, it is `airwaves.ACARS` or `airwaves.ACARS_EU`. |
+| `tune(freq_mhz)`, `freq_mhz` | Change and read the frequency. AM, shortwave, FM, aviation, NOAA, and GMRS (US only) frequencies all work. Other frequencies raise `ValueError`. |
+| `band` | The current band, `airwaves.AM`, `airwaves.SW`, `airwaves.FM`, `airwaves.AIR`, `airwaves.NOAA`, or a GMRS band, whose `name` is `GMRS 462` or `GMRS 467`. While ACARS decodes, it is `airwaves.ACARS` or `airwaves.ACARS_EU`. |
 | `seek(direction)` | Scans up (`1`) or down (`-1`) to the next station in the band and tunes to it. It wraps at the band edges, blocks while scanning (usually under 1 second), and returns the new frequency, or `None` if it found no other station. |
 | `volume` | Volume from 0 to 100. |
 | `paused`, `muted` | Pause or mute the audio. |

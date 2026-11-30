@@ -29,7 +29,7 @@ class FakeRtlSdr:
 
 
 def test_bands_have_names():
-	assert [band.name for band in sdr.REGIONS["us"]] == ["AM", "Shortwave", "FM", "Aviation", "Weather"]
+	assert [band.name for band in sdr.REGIONS["us"]] == ["AM", "Shortwave", "FM", "Aviation", "Weather", "GMRS 462", "GMRS 467"]
 	assert [band.name for band in sdr.REGIONS["eu"]] == ["AM", "Shortwave", "FM", "Aviation"]
 	assert sdr.ACARS.name == "Aviation"
 

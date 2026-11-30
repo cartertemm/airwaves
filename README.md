@@ -4,7 +4,7 @@ If you don't have Python or don't want to worry about the internals, [download t
 
 This repository contains commands for digitally receiving and getting information about radio stations.
 
-The primary application is `airwaves`, a radio receiver that plays AM, shortwave, FM, aviation, and NOAA weather radio from an RTL-SDR USB dongle. You can control it from the console or from an intuitive [web interface](#user-content-using-a-browser).
+The primary application is `airwaves`, a radio receiver that plays AM, shortwave, FM, aviation, NOAA weather radio, and GMRS from an RTL-SDR USB dongle. You can control it from the console or from an intuitive [web interface](#user-content-using-a-browser).
 
 ## Setting up Your RTLSDR
 
@@ -85,9 +85,10 @@ uv tool install ".[sonos,airplay,web]"
 * HD Radio channels (HD1, HD2, and so on) on FM stations that send them, with the station name, channel names, and the song.
 * The aviation band from 118.000 to 136.975 MHz, in 25 kHz channels. You will hear static between transmissions because aircraft and control towers only transmit when someone talks.
 * NOAA weather radio from 162.400 to 162.550 MHz, with weather alerts. The script reads the alert codes (SAME) that stations send before each alert, and the 1050 Hz alarm tone.
+* GMRS two-way radio from 462.5500 to 462.7250 MHz and from 467.5500 to 467.7250 MHz, in 12.5 kHz channels. US only. Each range is its own band.
 * ACARS messages from aircraft, decoded on several channels at once.
 * Scanning up or down to the next station in the band.
-* US and European band settings. In Europe, AM is 531 to 1602 kHz in 9 kHz steps, FM uses 50 microsecond de-emphasis, and there is no NOAA weather radio.
+* US and European band settings. In Europe, AM is 531 to 1602 kHz in 9 kHz steps, FM uses 50 microsecond de-emphasis, and there is no NOAA weather radio or GMRS.
 * The status line and the window title show the frequency and optionally the signal strength.
 * Casting to Sonos speakers, with the station and song shown in the Sonos app, or to AirPlay devices.
 * Recording to MP3 or WAV files with one key.
@@ -160,7 +161,7 @@ For example:
 uv run airwaves 162.55 --county 004013 --alert-mode --ppm 42
 ```
 
-Most dongles tune a little above or below the frequency you ask for. On cheap dongles the error can be 50 ppm or more, which puts NOAA weather radio about 8 kHz off. Dongles with a TCXO (temperature compensated crystal), such as the RTL-SDR Blog V3 and V4, are usually within 2 ppm and do not need `--ppm`. A tool such as `rtl_test -p` or kalibrate-rtl can measure the error.
+Most dongles tune a little above or below the frequency you ask for. On cheap dongles the error can be 50 ppm or more, which puts NOAA weather radio about 8 kHz off. At 462 MHz, an error of 27 ppm is about one 12.5 kHz GMRS channel, and the radio can show the wrong channel. Dongles with a TCXO (temperature compensated crystal), such as the RTL-SDR Blog V3 and V4, are usually within 2 ppm and do not need `--ppm`. A tool such as `rtl_test -p` or kalibrate-rtl can measure the error.
 
 ### Weather alerts
 
@@ -228,7 +229,7 @@ The keys work on Windows, macOS, and Linux.
 | Space | Play or pause |
 | `_` | Volume down |
 | `+` | Volume up |
-| `s` | Go back one step (10 kHz on AM, 5 kHz on shortwave, 0.1 MHz on FM, 25 kHz on aviation and weather radio) |
+| `s` | Go back one step (10 kHz on AM, 5 kHz on shortwave, 0.1 MHz on FM, 25 kHz on aviation and weather radio, 12.5 kHz on GMRS) |
 | `w` | Go forward one step |
 | `S` (Shift+S) | Scan back to the previous station |
 | `W` (Shift+W) | Scan forward to the next station |
