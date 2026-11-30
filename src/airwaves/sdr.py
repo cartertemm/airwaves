@@ -246,7 +246,7 @@ class Band:
 	hd: bool = False
 	# Channels decoded as ACARS. The capture centers between the lowest and highest.
 	acars_channels: tuple = ()
-	# Mutes the sound when there is no signal.
+	# Mutes the sound when there is no signal, and makes a scan that finds nothing wait for one.
 	squelch: bool = False
 	name: str = ""
 
@@ -1025,7 +1025,7 @@ class HdUnavailable(Exception):
 class Receiver:
 	"""Plays stereo FM from an RTL-SDR dongle through the default sound card.
 
-	Call start() to begin playing and stop() when done. on_status_change, if set, is called with no arguments from a background thread when stereo, signal_db, rds_name, rds_text, or the HD state changes."""
+	Call start() to begin playing and stop() when done. on_status_change, if set, is called with no arguments from a background thread when stereo, signal_db, rds_name, rds_text, or the HD state changes, or when a waiting scan tunes to a call."""
 
 	def __init__(self, device_index, freq_mhz, region=None, gain=AUTO_GAIN, ppm=0):
 		region = region or detect_region()
@@ -1279,6 +1279,7 @@ class Receiver:
 			self.band = band
 			self.freq_mhz = freq_mhz
 			self.tune_count += 1
+			self.waiting = False
 
 	def lose_dongle(self, error):
 		"""Stops the receiver after a USB error. Call with sdr_lock held.
@@ -1304,6 +1305,8 @@ class Receiver:
 				else:
 					tune_count, band = self.tune_count, self.band
 					raw = np.ctypeslib.as_array(self.sdr.read_bytes(BLOCK_SIZE * 2)).copy()
+					if self.waiting:
+						self.tune_to_call(raw)
 			if raw is None:
 				time.sleep(HD_IDLE_SECONDS)
 				continue
@@ -1391,7 +1394,7 @@ class Receiver:
 	def seek(self, direction):
 		"""Tunes to the next station up (direction 1) or down (direction -1) in the current band, wrapping at the band edges.
 
-		Blocks while scanning. Returns the new frequency, or None if no other station was found."""
+		Blocks while scanning. Returns the new frequency, or None if no other station was found. On a band with squelch, the receiver then waits for a call and tunes to it, until the next tune() or seek()."""
 		band = band_for(self.freq_mhz, self.bands)
 		count = round((band.max_mhz - band.min_mhz) / band.step_mhz) + 1
 		start = round((self.freq_mhz - band.min_mhz) / band.step_mhz)
@@ -1425,7 +1428,18 @@ class Receiver:
 				return None
 			# Tune before releasing the lock so that no block is read at the new frequency under the old tune count.
 			self.tune(self.freq_mhz if found is None else found)
+			self.waiting = found is None and band.squelch
 		return found
+
+	def tune_to_call(self, raw):
+		"""Tunes to the first channel in the band with a signal in raw. Call with sdr_lock held."""
+		# The end of the block, because the start can hold tuner settling noise.
+		spectrum = Spectrum(self.sdr.packed_bytes_to_iq(raw[-SCAN_SAMPLES * 2:]))
+		for freq_mhz in np.arange(self.band.min_mhz, self.band.max_mhz + self.band.step_mhz / 2, self.band.step_mhz):
+			if has_station(spectrum, TUNE_OFFSET + (freq_mhz - self.freq_mhz) * 1e6, self.band):
+				self.tune(freq_mhz)
+				self.notify_status()
+				return
 
 	def capture(self, center_freq):
 		"""Tunes to center_freq and returns the spectrum around it. Call with sdr_lock held."""

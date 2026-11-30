@@ -434,7 +434,7 @@ class Radio:
 		finally:
 			self.scanning = False
 		if found is None and self.receiver.running:
-			self.message("No other station found.")
+			self.message("No other calls found. Waiting for a call. Tune or step to stop." if self.receiver.band.squelch else "No other station found.")
 		self.notify_status()
 
 	def step_hd(self, direction):

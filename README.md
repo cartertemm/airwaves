@@ -87,7 +87,7 @@ uv tool install ".[sonos,airplay,web]"
 * NOAA weather radio from 162.400 to 162.550 MHz, with weather alerts. The script reads the alert codes (SAME) that stations send before each alert, and the 1050 Hz alarm tone.
 * GMRS two-way radio from 462.5500 to 462.7250 MHz and from 467.5500 to 467.7250 MHz, in 12.5 kHz channels. US only. Each range is its own band. The sound is muted between calls.
 * ACARS messages from aircraft, decoded on several channels at once.
-* Scanning up or down to the next station in the band.
+* Scanning up or down to the next station in the band. On GMRS, a scan that finds no other call waits for one in the same band and tunes to it. To stop waiting, tune or step to another channel. After a call ends, scan again to find the next one.
 * US and European band settings. In Europe, AM is 531 to 1602 kHz in 9 kHz steps, FM uses 50 microsecond de-emphasis, and there is no NOAA weather radio or GMRS.
 * The status line and the window title show the frequency and optionally the signal strength.
 * Casting to Sonos speakers, with the station and song shown in the Sonos app, or to AirPlay devices.

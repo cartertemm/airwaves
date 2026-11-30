@@ -1,3 +1,6 @@
+import ctypes
+import time
+
 import numpy as np
 import pytest
 
@@ -9,6 +12,8 @@ from airwaves.radio import Radio
 CHANNELS_PER_BAND = 15
 NOISE_LEVEL = 0.05
 CALL_LEVEL = 0.1
+WAIT_SECONDS = 5
+WAIT_STEP_SECONDS = 0.02
 
 
 def capture(count, call_offset=None):
@@ -21,10 +26,33 @@ def capture(count, call_offset=None):
 	return samples
 
 
+class FakeDongle(FakeRtlSdr):
+	"""Receives noise, and a call on call_mhz when it is set."""
+
+	call_mhz = None
+
+	def read_bytes(self, count):
+		samples = capture(count // 2, self.call_mhz and self.call_mhz * 1e6 - self.center_freq)
+		raw = np.column_stack((samples.real, samples.imag)).ravel() * 127.5 + 127.5
+		return (ctypes.c_ubyte * count).from_buffer_copy(raw.clip(0, 255).astype(np.uint8).tobytes())
+
+	def packed_bytes_to_iq(self, raw):
+		values = np.ctypeslib.as_array(raw) if isinstance(raw, ctypes.Array) else raw
+		values = values / 127.5 - 1
+		return values[::2] + 1j * values[1::2]
+
+
+def until(condition):
+	end = time.monotonic() + WAIT_SECONDS
+	while not condition() and time.monotonic() < end:
+		time.sleep(WAIT_STEP_SECONDS)
+	return condition()
+
+
 @pytest.fixture
 def receiver(monkeypatch):
 	monkeypatch.setattr(sdr.pyaudio, "PyAudio", NoSoundCard)
-	monkeypatch.setattr(sdr, "RtlSdr", FakeRtlSdr)
+	monkeypatch.setattr(sdr, "RtlSdr", FakeDongle)
 	receiver = sdr.Receiver(0, 462.55, "us")
 	yield receiver
 	receiver.stop()
@@ -47,3 +75,40 @@ def test_squelch_mutes_noise_and_plays_a_call(band):
 	demodulator = sdr.Demodulator(band)
 	assert not demodulator.process(capture(sdr.BLOCK_SIZE)).any()
 	assert demodulator.process(capture(sdr.BLOCK_SIZE, sdr.TUNE_OFFSET)).any()
+
+
+def test_seek_finds_a_call_on_its_exact_frequency(receiver):
+	receiver.sdr.call_mhz = 462.5625
+	assert receiver.seek(-1) == 462.5625
+	assert receiver.freq_mhz == 462.5625
+	assert not receiver.waiting
+
+
+def test_a_scan_that_finds_nothing_waits_for_a_call(receiver):
+	told = []
+	receiver.start()
+	assert receiver.seek(1) is None
+	receiver.tune_to_call(np.ctypeslib.as_array(receiver.sdr.read_bytes(sdr.BLOCK_SIZE * 2)))
+	assert receiver.waiting
+	assert receiver.freq_mhz == 462.55
+	receiver.on_status_change = lambda: told.append(receiver.freq_mhz)
+	receiver.sdr.call_mhz = 462.5625
+	assert until(lambda: 462.5625 in told)
+	assert receiver.freq_mhz == 462.5625
+	assert not receiver.waiting
+	assert receiver.error is None
+
+
+def test_tuning_stops_the_wait(receiver):
+	receiver.seek(1)
+	assert receiver.waiting
+	receiver.tune(462.575)
+	assert not receiver.waiting
+
+
+def test_seek_says_it_is_waiting(receiver):
+	radio = Radio(receiver)
+	messages = []
+	radio.on_message = messages.append
+	radio.seek(1)
+	assert messages == ["No other calls found. Waiting for a call. Tune or step to stop."]
