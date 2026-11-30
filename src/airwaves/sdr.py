@@ -251,7 +251,9 @@ class Band:
 	name: str = ""
 
 	def format(self, freq_mhz):
-		return f"{freq_mhz * 1000:.0f} kHz" if self.khz else f"{freq_mhz:.{self.digits}f} MHz"
+		frequency = f"{freq_mhz * 1000:.0f} kHz" if self.khz else f"{freq_mhz:.{self.digits}f} MHz"
+		label = GMRS_LABELS.get(freq_mhz)
+		return f"{label} ({frequency})" if label else frequency
 
 	@property
 	def half_width(self):
@@ -268,6 +270,11 @@ FM = Band(name="FM", min_mhz=87.5, max_mhz=108.0, step_mhz=0.1, digits=1, max_de
 NOAA = Band(name="Weather", min_mhz=162.4, max_mhz=162.55, step_mhz=0.025, digits=3, max_deviation=5000, narrow_cutoff=8000, audio_cutoff=4000, stereo=False, deemphasis_tau=None, alerts=True)
 GMRS_462 = replace(NOAA, name="GMRS 462", min_mhz=462.55, max_mhz=462.725, step_mhz=0.0125, digits=4, alerts=False, squelch=True)
 GMRS_467 = replace(GMRS_462, name="GMRS 467", min_mhz=467.55, max_mhz=467.725)
+# The first channel, its frequency, and the channel count of each run of channels 25 kHz apart.
+GMRS_CHANNELS = {f"g{first + i}": round(freq_mhz + i * 0.025, 4) for first, freq_mhz, count in ((1, 462.5625, 7), (8, 467.5625, 7), (15, 462.55, 8)) for i in range(count)}
+GMRS_LABELS = {freq_mhz: f"GMRS {channel[1:]}" for channel, freq_mhz in GMRS_CHANNELS.items()}
+# Repeaters listen 5 MHz above channels 15 to 22.
+GMRS_LABELS.update({round(GMRS_CHANNELS[f"g{number}"] + 5, 4): f"GMRS {number} repeater input" for number in range(15, 23)})
 AM = Band(name="AM", min_mhz=0.53, max_mhz=1.7, step_mhz=0.01, digits=2, max_deviation=None, narrow_cutoff=5000, audio_cutoff=5000, stereo=False, deemphasis_tau=None, am=True, direct_sampling=True, scan_threshold_db=13, khz=True)
 # Direct sampling stops at 14.4 MHz, half of the dongle's 28.8 MHz converter rate.
 SW = Band(name="Shortwave", min_mhz=2.3, max_mhz=14.4, step_mhz=0.005, digits=3, max_deviation=None, narrow_cutoff=4500, audio_cutoff=4500, stereo=False, deemphasis_tau=None, am=True, direct_sampling=True, scan_threshold_db=13)

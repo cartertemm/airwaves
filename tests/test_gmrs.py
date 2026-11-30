@@ -112,3 +112,23 @@ def test_seek_says_it_is_waiting(receiver):
 	radio.on_message = messages.append
 	radio.seek(1)
 	assert messages == ["No other calls found. Waiting for a call. Tune or step to stop."]
+
+
+@pytest.mark.parametrize("freq_mhz, text", [
+	(462.5625, "GMRS 1 (462.5625 MHz)"),
+	(462.7125, "GMRS 7 (462.7125 MHz)"),
+	(467.5625, "GMRS 8 (467.5625 MHz)"),
+	(467.7125, "GMRS 14 (467.7125 MHz)"),
+	(462.55, "GMRS 15 (462.5500 MHz)"),
+	(462.725, "GMRS 22 (462.7250 MHz)"),
+	(467.55, "GMRS 15 repeater input (467.5500 MHz)"),
+	(467.725, "GMRS 22 repeater input (467.7250 MHz)"),
+	(462.57, "462.5700 MHz"),
+])
+def test_channel_names(receiver, freq_mhz, text):
+	receiver.tune(freq_mhz)
+	assert Radio(receiver).status().frequency == text
+
+
+def test_there_are_30_channel_names():
+	assert len(set(sdr.GMRS_LABELS.values())) == len(sdr.GMRS_LABELS) == 30
