@@ -296,6 +296,19 @@ def band_for(freq_mhz, bands):
 	return next((band for band in bands if band.min_mhz <= round(freq_mhz, 3) <= band.max_mhz), None)
 
 
+def parse_frequency(text):
+	"""Returns the frequency in MHz for text like "97.9", or for a GMRS channel like "g16"."""
+	text = text.strip().lower()
+	if text in GMRS_CHANNELS:
+		return GMRS_CHANNELS[text]
+	if text.startswith("g"):
+		raise ValueError("GMRS channels are g1 to g22.")
+	try:
+		return float(text)
+	except ValueError:
+		raise ValueError("Type a frequency in MHz, like 97.9, or a GMRS channel, like g16.") from None
+
+
 def detect_region():
 	"""Guesses "eu" or "us" from the system's country setting, and falls back to "us"."""
 	if sys.platform == "win32":
@@ -1680,11 +1693,11 @@ class RadioCLI:
 			self.prompting = False
 
 	def prompt_frequency(self):
-		text = self.prompt(lambda: input(f"Frequency in MHz ({band_ranges(self.radio.receiver.bands)}): "))
+		text = self.prompt(lambda: input(f"Frequency in MHz ({band_ranges(self.radio.receiver.bands)}), or GMRS channel (g1 to g22): "))
 		try:
-			freq_mhz = float(text)
-		except ValueError:
-			self.show_message("error: Input must be a number.")
+			freq_mhz = parse_frequency(text)
+		except ValueError as error:
+			self.show_message(f"error: {error}")
 			return
 		self.radio.tune(freq_mhz)
 
@@ -1800,6 +1813,14 @@ class RadioCLI:
 			print()
 
 
+def frequency_setting(text):
+	"""Reads the frequency or GMRS channel for argparse."""
+	try:
+		return parse_frequency(text)
+	except ValueError as error:
+		raise argparse.ArgumentTypeError(str(error)) from None
+
+
 def web_port(text):
 	"""Reads the --web port for argparse."""
 	try:
@@ -1846,7 +1867,7 @@ def ppm_setting(text):
 def make_parser():
 	parser = argparse.ArgumentParser(description="Listen to AM, FM, or NOAA weather radio with an RTL-SDR dongle.")
 	parser.add_argument("-v", "--version", action="version", version=VERSION_TEXT)
-	parser.add_argument("frequency", type=float, nargs="?", help=f"Frequency in MHz. Default is {FM.min_mhz}.")
+	parser.add_argument("frequency", type=frequency_setting, nargs="?", help=f"Frequency in MHz, or a GMRS channel like g16. Default is {FM.min_mhz}.")
 	parser.add_argument("--region", choices=REGIONS, help="Band plan to use. Default is from the system's country setting.")
 	parser.add_argument("--county", help="Only report weather alerts for this 5 or 6 digit county FIPS code.")
 	parser.add_argument("--alert-mode", action="store_true", help="Keep the sound off until a weather alert arrives. Needs a NOAA frequency.")

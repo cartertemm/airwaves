@@ -103,6 +103,8 @@ HD Radio uses libnrsc5 from the [nrsc5](https://github.com/theori-io/nrsc5) proj
 
 Give a frequency in MHz, or give no frequency to start at 87.5 MHz.
 
+For GMRS, you can give a channel from `g1` to `g22` instead. Put the channel before `--web`, `--sonos`, or `--airplay`, for example `airwaves g16 --web`.
+
 When tuning to AM frequencies, specify them in MHz. For example, to listen to 1400 kHz, type "1.4".
 
 Usage:
@@ -114,6 +116,7 @@ uv run airwaves 1.4
 uv run airwaves 9.58
 uv run airwaves 127.575
 uv run airwaves 162.55
+uv run airwaves g16
 ```
 
 Press `P` (Shift+P) to save the playing station, or HD channel, to the next free preset number. Press `p` to list the presets and type the number of the one to play, or nothing to cancel. A preset that is outside the bands of the current region shows as not available.
@@ -233,7 +236,7 @@ The keys work on Windows, macOS, and Linux.
 | `w` | Go forward one step |
 | `S` (Shift+S) | Scan back to the previous station |
 | `W` (Shift+W) | Scan forward to the next station |
-| `t` | Type a frequency in MHz |
+| `t` | Type a frequency in MHz, or a GMRS channel from `g1` to `g22` |
 | `m` | Mute or unmute |
 | `i` | Show or hide the signal strength |
 | `a` | Start or stop decoding ACARS |

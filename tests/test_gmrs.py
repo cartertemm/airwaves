@@ -12,6 +12,7 @@ from airwaves.radio import Radio
 CHANNELS_PER_BAND = 15
 NOISE_LEVEL = 0.05
 CALL_LEVEL = 0.1
+BAD_CHANNEL = "GMRS channels are g1 to g22."
 WAIT_SECONDS = 5
 WAIT_STEP_SECONDS = 0.02
 
@@ -132,3 +133,36 @@ def test_channel_names(receiver, freq_mhz, text):
 
 def test_there_are_30_channel_names():
 	assert len(set(sdr.GMRS_LABELS.values())) == len(sdr.GMRS_LABELS) == 30
+
+
+@pytest.mark.parametrize("text, freq_mhz", [("g1", 462.5625), (" G16 ", 462.575), ("g22", 462.725), ("462.5625", 462.5625)])
+def test_parse_frequency_reads_channels_and_frequencies(text, freq_mhz):
+	assert sdr.parse_frequency(text) == freq_mhz
+
+
+@pytest.mark.parametrize("text, error", [
+	("g23", BAD_CHANNEL),
+	("abc", "Type a frequency in MHz, like 97.9, or a GMRS channel, like g16."),
+])
+def test_parse_frequency_explains_bad_text(text, error):
+	with pytest.raises(ValueError) as raised:
+		sdr.parse_frequency(text)
+	assert str(raised.value) == error
+
+
+def test_the_command_line_takes_a_channel(capsys):
+	assert sdr.parse_args(sdr.make_parser(), ["g16", "--web"]).frequency == 462.575
+	with pytest.raises(SystemExit):
+		sdr.parse_args(sdr.make_parser(), ["g23"])
+	assert BAD_CHANNEL in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("text, freq_mhz, messages", [("g16", 462.575, []), ("g23", 462.55, [f"error: {BAD_CHANNEL}"])])
+def test_the_frequency_prompt_takes_a_channel(receiver, monkeypatch, text, freq_mhz, messages):
+	shown = []
+	cli = sdr.RadioCLI(Radio(receiver))
+	monkeypatch.setattr("builtins.input", lambda prompt: text)
+	monkeypatch.setattr(cli, "show_message", shown.append)
+	cli.prompt_frequency()
+	assert receiver.freq_mhz == freq_mhz
+	assert shown == messages
