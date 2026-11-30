@@ -40,7 +40,8 @@ async def until(condition):
 
 
 @pytest.mark.parametrize("command, body, done", [
-	("tune", {"mhz": 99.5}, lambda receiver: receiver.freq_mhz == 99.5),
+	("tune", {"frequency": "99.5"}, lambda receiver: receiver.freq_mhz == 99.5),
+	("tune", {"frequency": "g16"}, lambda receiver: receiver.freq_mhz == 462.575),
 	("step", {"direction": 1}, lambda receiver: receiver.freq_mhz == 98.0),
 	("seek", {"direction": -1}, lambda receiver: receiver.seeks == [-1]),
 	("band", {"name": "AM"}, lambda receiver: receiver.freq_mhz == 0.53),
@@ -69,7 +70,8 @@ def test_output_command_starts_the_browser_stream(receiver):
 
 
 @pytest.mark.parametrize("command, body", [
-	("tune", {"mhz": "fast"}),
+	("tune", {"frequency": "fast"}),
+	("tune", {"frequency": "g23"}),
 	("step", {"direction": 2}),
 	("step", {"direction": True}),
 	("hd", {}),

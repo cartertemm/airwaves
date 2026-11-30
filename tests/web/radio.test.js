@@ -79,6 +79,12 @@ test('a step past the end of the band plays the edge tone and sends nothing', ()
 	assert.deepEqual(posts, [['step', { direction: -1 }]])
 })
 
+test('a typed frequency or channel is sent as text', () => {
+	const { radio, posts } = setUp()
+	radio.tune('g16')
+	assert.deepEqual(posts, [['tune', { frequency: 'g16' }]])
+})
+
 test('band keys go round the list of bands', () => {
 	const { radio, handlers, posts } = setUp()
 	handlers.onStatus(status())

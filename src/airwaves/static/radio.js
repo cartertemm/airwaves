@@ -188,7 +188,7 @@ export function createRadio({ api, player, sfx, speak, storage }) {
 			send('step', { direction })
 		},
 		seek: direction => send('seek', { direction }),
-		tune: mhz => send('tune', { mhz }),
+		tune: frequency => send('tune', { frequency }),
 		chooseBand: name => send('band', { name }),
 		changeBand(direction) {
 			if (!status) return

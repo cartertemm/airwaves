@@ -313,7 +313,7 @@ Short beeps play for key presses, while seeking, and at the end of a band. Setti
 | Shift+Left, Shift+Right (or Ctrl+Left, Ctrl+Right) | Seek to the previous or next station |
 | Up, Down | Volume up, volume down |
 | M | Mute or unmute |
-| F | Type a frequency |
+| F | Type a frequency in MHz, or a GMRS channel from `g1` to `g22` |
 | 1 to 0 | Tune to that preset. 0 is preset 10. |
 | Shift+1 to Shift+0 | Save the station to that preset |
 | B, Shift+B | Next band, previous band |

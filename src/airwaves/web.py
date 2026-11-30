@@ -16,7 +16,7 @@ from functools import partial
 from aiohttp import web as aioweb
 
 from .radio import BROWSERS, LOCAL
-from .sdr import CAST_KINDS
+from .sdr import CAST_KINDS, parse_frequency
 from .sonos_cast import CLIENT_BACKLOG
 
 HOST = "0.0.0.0"
@@ -157,7 +157,7 @@ class WebServer:
 		self.status_pending = False
 		self.stopping = False
 		self.commands = {
-			"tune": lambda body: partial(radio.tune, number(body, "mhz")),
+			"tune": lambda body: partial(radio.tune, parse_frequency(text(body, "frequency"))),
 			"step": lambda body: partial(radio.step, direction(body)),
 			"seek": lambda body: partial(radio.seek, direction(body)),
 			"band": lambda body: partial(radio.tune_band, text(body, "name")),
