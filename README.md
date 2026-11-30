@@ -85,7 +85,7 @@ uv tool install ".[sonos,airplay,web]"
 * HD Radio channels (HD1, HD2, and so on) on FM stations that send them, with the station name, channel names, and the song.
 * The aviation band from 118.000 to 136.975 MHz, in 25 kHz channels. You will hear static between transmissions because aircraft and control towers only transmit when someone talks.
 * NOAA weather radio from 162.400 to 162.550 MHz, with weather alerts. The script reads the alert codes (SAME) that stations send before each alert, and the 1050 Hz alarm tone.
-* GMRS two-way radio from 462.5500 to 462.7250 MHz and from 467.5500 to 467.7250 MHz, in 12.5 kHz channels. US only. Each range is its own band.
+* GMRS two-way radio from 462.5500 to 462.7250 MHz and from 467.5500 to 467.7250 MHz, in 12.5 kHz channels. US only. Each range is its own band. The sound is muted between calls.
 * ACARS messages from aircraft, decoded on several channels at once.
 * Scanning up or down to the next station in the band.
 * US and European band settings. In Europe, AM is 531 to 1602 kHz in 9 kHz steps, FM uses 50 microsecond de-emphasis, and there is no NOAA weather radio or GMRS.

@@ -246,6 +246,8 @@ class Band:
 	hd: bool = False
 	# Channels decoded as ACARS. The capture centers between the lowest and highest.
 	acars_channels: tuple = ()
+	# Mutes the sound when there is no signal.
+	squelch: bool = False
 	name: str = ""
 
 	def format(self, freq_mhz):
@@ -264,7 +266,7 @@ class Band:
 
 FM = Band(name="FM", min_mhz=87.5, max_mhz=108.0, step_mhz=0.1, digits=1, max_deviation=75000, narrow_cutoff=None, audio_cutoff=15000, stereo=True, deemphasis_tau=75e-6, hd=True)
 NOAA = Band(name="Weather", min_mhz=162.4, max_mhz=162.55, step_mhz=0.025, digits=3, max_deviation=5000, narrow_cutoff=8000, audio_cutoff=4000, stereo=False, deemphasis_tau=None, alerts=True)
-GMRS_462 = replace(NOAA, name="GMRS 462", min_mhz=462.55, max_mhz=462.725, step_mhz=0.0125, digits=4, alerts=False)
+GMRS_462 = replace(NOAA, name="GMRS 462", min_mhz=462.55, max_mhz=462.725, step_mhz=0.0125, digits=4, alerts=False, squelch=True)
 GMRS_467 = replace(GMRS_462, name="GMRS 467", min_mhz=467.55, max_mhz=467.725)
 AM = Band(name="AM", min_mhz=0.53, max_mhz=1.7, step_mhz=0.01, digits=2, max_deviation=None, narrow_cutoff=5000, audio_cutoff=5000, stereo=False, deemphasis_tau=None, am=True, direct_sampling=True, scan_threshold_db=13, khz=True)
 # Direct sampling stops at 14.4 MHz, half of the dongle's 28.8 MHz converter rate.
@@ -863,6 +865,8 @@ class Demodulator:
 		channels, self.deemphasis_state = fir_filter(self.deemphasis_taps, channels, self.deemphasis_state)
 		if self.band.alerts:
 			self.alerts.process(channels[0])
+		if self.band.squelch and not has_station(spectrum, TUNE_OFFSET, self.band):
+			channels = np.zeros_like(channels)
 		return channels.T
 
 	def update_stereo(self, mpx):
