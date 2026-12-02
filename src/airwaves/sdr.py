@@ -1058,7 +1058,8 @@ class Receiver:
 		self.device_index = device_index
 		self.gain = gain
 		self.ppm = ppm
-		self.open_sdr()
+		with quiet_driver():
+			self.open_sdr()
 		self.sdr_lock = threading.RLock()
 		self.band = None
 		self.demodulator = None
