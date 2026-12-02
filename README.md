@@ -196,6 +196,14 @@ prints as:
 22:26: Flight Y4 1747 (XA-VLH) from LAS (Las Vegas) to GDL (Guadalajara), position report, at 36,977 ft near CGZ (Casa Grande), Mach 0.767, fuel 80, ETA 00:45
 ```
 
+Here are some other messages that `airwaves` has decoded:
+
+```
+11:36: Flight G4 646 (N256NV), position report, at 6,402 ft near AZA (Phoenix), heading 197, ETA 13:32
+11:41: Flight G4 2311 (N297NV), position report, at 3,207 ft near AZA (Phoenix), heading 63, ETA 11:42
+13:32: Flight Y4 1774 (XA-VSG) from GDL (Guadalajara) to OAK (Oakland), position report, at 36,002 ft near PHX (Phoenix), Mach 0.791, fuel 89, ETA 15:06 | 3N01
+```
+
 Times show in your local time, and a position shows the closest airport. ACARS text has no single format, so any text the script does not understand prints after a `|` at the end of the line. Messages without text, such as acknowledgments, do not print.
 
 If you find a message that is not printed correctly, please open an issue so we can fix it.
