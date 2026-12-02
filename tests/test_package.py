@@ -22,3 +22,8 @@ def test_directory_tools_do_not_load_the_receiver():
 	code = "import sys, airwaves.tunein; print('airwaves.sdr' in sys.modules)"
 	result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
 	assert result.stdout.strip() == "False"
+
+
+def test_loading_the_receiver_prints_no_warning():
+	result = subprocess.run([sys.executable, "-W", "default", "-c", "import airwaves.sdr"], capture_output=True, text=True, check=True)
+	assert result.stderr == ""

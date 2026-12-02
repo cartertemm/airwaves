@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 import types
+import warnings
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
@@ -46,7 +47,10 @@ else:
 
 	# pyrtlsdr does not search Homebrew or the app bundle, and does not know the names distros give the driver. It asks pyrtlsdrlib for the driver before it searches, so we stand in for that package.
 	sys.modules["pyrtlsdrlib"] = types.SimpleNamespace(load_librtlsdr=load_driver)
-from rtlsdr import RtlSdr
+with warnings.catch_warnings():
+	# pyrtlsdr 0.3.0 imports pkg_resources to read its own version, and setuptools warns on that import.
+	warnings.filterwarnings("ignore", message="pkg_resources is deprecated", category=UserWarning)
+	from rtlsdr import RtlSdr
 from rtlsdr.librtlsdr import librtlsdr
 from rtlsdr.rtlsdr import LibUSBError
 
