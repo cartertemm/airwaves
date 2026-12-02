@@ -6,6 +6,8 @@ This repository contains commands for digitally receiving and getting informatio
 
 The primary application is `airwaves`, a radio receiver that plays AM, shortwave, FM, aviation, NOAA weather radio, and GMRS from an RTL-SDR USB dongle. You can control it from the console or from an intuitive [web interface](#user-content-using-a-browser).
 
+<img src="docs/images/web-hd.png" width="760" alt="The Airwaves web page in a desktop browser. An HD badge sits above 93.3 MHz HD2 of 2. Below that are the program name, Oldies 92.7, the song, Stevie Wonder - Signed, Sealed, Delivered (I'm Yours), the HD signal quality, MER 4.2 and 4.8 dB, and Playing on Server speakers. Under the display are buttons for Seek and Step in both directions, then Frequency, Presets, Band, HD, Play on, Save preset, What's playing, Settings, and Help. A bar at the bottom holds the Pause and Mute buttons.">
+
 ## Setting up Your RTLSDR
 
 Before `airwaves` can use the dongle, the computer needs the right USB driver for it. You only do this once per computer. For more help, see the [RTL-SDR quick start guide](https://www.rtl-sdr.com/rtl-sdr-quick-start-guide/).
@@ -118,6 +120,8 @@ uv run airwaves 127.575
 uv run airwaves 162.55
 uv run airwaves g16
 ```
+
+<img src="docs/images/terminal-hd.png" width="935" alt="Airwaves running in Windows Terminal. After the version number and the list of keys, it prints Checking for HD, then HD found, retrieving channels, then HD2 Oldies 92.7. The status line reads: 93.3 MHz HD2 of 2, MER 6.0/6.6 dB, Oldies 92.7, Sam &amp; Dave - Soul Man.">
 
 Press `P` (Shift+P) to save the playing station, or HD channel, to the next free preset number. Press `p` to list the presets and type the number of the one to play, or nothing to cancel. A preset that is outside the bands of the current region shows as not available.
 
@@ -312,6 +316,8 @@ uv run airwaves 97.9 --web
 
 The page works like a radio's front panel. Every command is both a button in the UI and a key when a keyboard is connected.
 
+<img src="docs/images/web-phone.png" width="390" alt="The web page on a phone-sized screen, showing 93.3 MHz HD2 of 2, Oldies 92.7, and the song Stevie Wonder - Signed, Sealed, Delivered (I'm Yours). The buttons are in two columns, with Pause and Mute in a bar at the bottom.">
+
 Short beeps play for key presses, while seeking, and at the end of a band. Settings (press S) turn each sound and spoken item on or off. The page speaks through a screen reader by default. If one is not running and you still want audio announcements, you can turn on Text to speech under Speech in Settings.
 
 | Key | Action |
@@ -341,6 +347,8 @@ Press O, or the Play on button, to choose where the sound plays:
 * **Server speakers**: the sound card of the computer running `airwaves`. If "server speakers" is not listed, no soundcard was detected. Play, Mute, and the Up and Down keys then change the sound on that computer. Note that the radio starts paused by default.
 * **This browser**: press Play to listen. Play, Mute, and the Up and Down keys then only change this browser. Several browsers can listen at once. On iPhone, iOS does not let a page set the volume. As such the volume slider is hidden unless you are listening on the server speakers or casting to another device on the network.
 * **A Sonos or AirPlay speaker**: press Find Sonos and AirPlay speakers first. Needs the `sonos` or `airplay` extra. The panel shows a volume slider for the speaker.
+
+<img src="docs/images/web-play-on.png" width="390" alt="The Play on screen on a phone-sized screen. It lists Server speakers, which is selected, This browser, and eight speakers found on the network: Bedroom, Kitchen, Living Room, and Office, each listed once as Sonos and once as AirPlay. Below the list is a button to find Sonos and AirPlay speakers.">
 
 Anyone on your network can open the page. To ask for a password, add `--web-password PASSWORD`. Note that browsers currently send it without encryption. Any username should work.
 
