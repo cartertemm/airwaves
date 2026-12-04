@@ -1,12 +1,25 @@
 # Airwaves
 
-If you don't have Python or don't want to worry about the internals, [download the Windows, macOS, or Linux app](https://github.com/cartertemm/airwaves/releases/latest).
+Airwaves turns an RTL-SDR, a cheap USB radio stick, into a full radio receiver for Windows, macOS, and Linux. With it you can:
 
-This repository contains commands for digitally receiving and getting information about radio stations.
+* Listen to AM, FM stereo, and shortwave stations.
+* Play HD Radio stations and their extra channels (HD2, HD3), with the song and artist on screen.
+* Hear pilots talk to control towers on the aviation band.
+* Read the messages that planes send to the ground (ACARS), such as where they are and where they are going.
+* Get NOAA weather alerts the moment a station sends them.
+* Listen in on GMRS two-way radio calls.
 
-The primary application is `airwaves`, a radio receiver that plays AM, shortwave, FM, aviation, NOAA weather radio, and GMRS from an RTL-SDR USB dongle. You can control it from the console or from an intuitive [web interface](#user-content-using-a-browser).
+You can run it in a terminal, or open it [on the web](#user-content-using-a-browser) on your phone or any computer at home.
+
+The web interface feels, sounds, and looks like a real radio (presets and vintage vibes included!).
+
+It can also cast audio to Sonos speakers or AirPlay devices, or record what you hear for later listening.
+
+Finally, Airwaves is the only app of its kind that is known to work flawlessly with screen readers and assistive technology. Accessibility is fundamental to this application, and it is our hope that this will increase the number of people able to enjoy the SDR hobby.
 
 <img src="docs/images/web-hd.png" width="760" alt="The Airwaves web page in a desktop browser. An HD badge sits above 93.3 MHz HD2 of 2. Below that are the program name, Oldies 92.7, the song, Stevie Wonder - Signed, Sealed, Delivered (I'm Yours), the HD signal quality, MER 4.2 and 4.8 dB, and Playing on Server speakers. Under the display are buttons for Seek and Step in both directions, then Frequency, Presets, Band, HD, Play on, Save preset, What's playing, Settings, and Help. A bar at the bottom holds the Pause and Mute buttons.">
+
+To get started, [download the app for Windows, macOS, or Linux](https://github.com/cartertemm/airwaves/releases/latest) and set up your dongle as shown below. You do not need Python. To run Airwaves from source instead, see [Installing](#installing).
 
 ## Setting up Your RTLSDR
 
@@ -38,9 +51,9 @@ xattr -d com.apple.quarantine airwaves
 
 ### Linux
 
-The Linux download is for x86_64 PCs and includes the dongle driver and HD Radio. It needs glibc 2.35 or later, which Ubuntu 22.04, Debian 12, and newer distributions have. Unpack `airwaves-linux-x86_64.tar.gz` and run `./airwaves 97.9`.
+The Linux download is for x86_64 PCs and includes the dongle driver and HD Radio. It requires glibc 2.35 or later, which is available on Ubuntu 22.04, Debian 12, and newer distributions. Unpack `airwaves-linux-x86_64.tar.gz` and run `./airwaves {frequency}`, for example, `./airwaves 97.9`.
 
-Linux only lets root use the dongle until a udev rule gives other users access. The `rtl-sdr` package installs the rule:
+Linux only lets root use the dongle until a udev rule gives other users access. The `rtl-sdr` package will install the rule for you:
 
 ```
 sudo apt install rtl-sdr
@@ -48,7 +61,7 @@ sudo apt install rtl-sdr
 
 On other distributions, the package is usually called `rtl-sdr` too. After installing it, unplug the dongle and plug it back in.
 
-Linux may also load a TV driver, `dvb_usb_rtl28xxu`, for the dongle. The Linux download takes the dongle from it by itself. If `airwaves` says that this module is using the dongle, unload it and keep it from loading again:
+Linux may also load a TV driver, `dvb_usb_rtl28xxu`, for the dongle. The Linux download takes the dongle from it by itself. If `airwaves` says that this module is using the dongle, unload it and keep it from loading again by typing:
 
 ```
 sudo modprobe -r dvb_usb_rtl28xxu
@@ -125,7 +138,9 @@ uv run airwaves g16
 
 Press `P` (Shift+P) to save the playing station, or HD channel, to the next free preset number. Press `p` to list the presets and type the number of the one to play, or nothing to cancel. A preset that is outside the bands of the current region shows as not available.
 
-The volume and presets are saved to `airwaves.conf` in the current folder, and used the next time the script starts. The volume is saved each time you change it with `_` or `+`. Speaker volume while casting is not saved. The file looks like this, and you can edit it:
+The volume and presets are saved to `airwaves.conf` in the current folder, and used the next time the script starts. The volume is saved each time you change it with `_` or `+`. Speaker volume while casting is not saved.
+
+The configuration file looks like this. Feel free to edit it at any time:
 
 ```
 [airwaves]
@@ -135,7 +150,7 @@ ppm = 42
 
 [presets]
 1 = 97.9
-2 = 99.9 HD2
+2 = 106.5 HD2
 3 = 1.4
 ```
 
@@ -168,7 +183,7 @@ For example:
 uv run airwaves 162.55 --county 004013 --alert-mode --ppm 42
 ```
 
-Most dongles tune a little above or below the frequency you ask for. On cheap dongles the error can be 50 ppm or more, which puts NOAA weather radio about 8 kHz off. At 462 MHz, an error of 27 ppm is about one 12.5 kHz GMRS channel, and the radio can show the wrong channel. Dongles with a TCXO (temperature compensated crystal), such as the RTL-SDR Blog V3 and V4, are usually within 2 ppm and do not need `--ppm`. A tool such as `rtl_test -p` or kalibrate-rtl can measure the error.
+Most dongles tune a little above or below the frequency you ask for. On cheap dongles the error can be 50 ppm or more, which puts NOAA weather radio about 8 kHz off. At 462 MHz, an error of 27 ppm is about one 12.5 kHz GMRS channel, and the radio can show the wrong channel. Dongles with a TCXO (temperature compensated crystal), such as the RTL-SDR Blog V3 and V4, are usually within 2 ppm and do not need `--ppm`. A tool such as `rtl_test -p` or kalibrate-rtl can measure the error for you.
 
 ### Weather alerts
 
@@ -178,7 +193,7 @@ Stations send a required weekly test, usually on Wednesday between 11 AM and noo
 
 ### Recording
 
-Press `r` to record what is playing to a file, and `r` again to stop. The file is named by the date, time, and frequency, for example `2026-10-07 14-30-05 97.9MHz.mp3`. Tuning, scanning, HD Radio, and casting do not stop the recording. Pausing leaves a gap, except while casting, when the space key pauses the speaker and the recording continues.
+Press `r` to record what is playing to a file, and `r` again to stop. The file is named by the date, time, and frequency, for example `2026-10-07 14-30-05 95.3MHz.mp3`. Tuning, scanning, HD Radio, and casting do not stop the recording. Pausing leaves a gap, except while casting, when the space key pauses the speaker and the recording continues.
 
 ### ACARS
 
@@ -200,7 +215,7 @@ prints as:
 22:26: Flight Y4 1747 (XA-VLH) from LAS (Las Vegas) to GDL (Guadalajara), position report, at 36,977 ft near CGZ (Casa Grande), Mach 0.767, fuel 80, ETA 00:45
 ```
 
-Here are some other messages that `airwaves` has decoded:
+Here are some other sample messages:
 
 ```
 11:36: Flight G4 646 (N256NV), position report, at 6,402 ft near AZA (Phoenix), heading 197, ETA 13:32
@@ -208,9 +223,11 @@ Here are some other messages that `airwaves` has decoded:
 13:32: Flight Y4 1774 (XA-VSG) from GDL (Guadalajara) to OAK (Oakland), position report, at 36,002 ft near PHX (Phoenix), Mach 0.791, fuel 89, ETA 15:06 | 3N01
 ```
 
-Times show in your local time, and a position shows the closest airport. ACARS text has no single format, so any text the script does not understand prints after a `|` at the end of the line. Messages without text, such as acknowledgments, do not print.
+Times show in your local time, and a position shows the closest airport.
 
-If you find a message that is not printed correctly, please open an issue so we can fix it.
+Unfortunately, ACARS text has no single format. While we have tried to parse as many formats as possible, sometimes Airwaves gets a little tripped up. In that case, any text the script does not understand is added after a `|` character at the end of the line.
+
+Messages without text, such as acknowledgments, are ignored. Other than that, if you find a message that is not printed correctly, please open an issue so we can fix it.
 
 To also save the messages to a file, add `--log` with a file name. Each message adds the readable line, then the message as sent on the next line:
 
@@ -237,7 +254,7 @@ Limits:
 
 ### Keystrokes
 
-The keys work on Windows, macOS, and Linux.
+These keys work on Windows, macOS, and Linux.
 
 | Key | Action |
 | --- | --- |
@@ -265,7 +282,7 @@ When you press `d`, the analog sound stops and the script checks the station for
 
 ### Casting to Sonos or AirPlay
 
-Casting needs extra packages (see Installing): the `sonos` extra for Sonos, and the `airplay` extra for AirPlay.
+If you are running from source, make sure you add the `sonos` extra for Sonos, and the `airplay` extra for AirPlay (see Installing).
 
 Press `c` while the script runs to start or stop casting. It will list the Sonos groups and the AirPlay devices it finds for you to choose from. Sonos speakers will show up in both lists because they also support AirPlay.
 
@@ -282,7 +299,7 @@ While casting, the computer is silent, and Space, `_`, `+`, and `m` pause, chang
 #### Sonos
 
 * The radio plays on that speaker's group, as the groups are set up in the Sonos app.
-* The Sonos speakers play about 4 seconds behind the radio. This is a limitation caused by the way that the local Sonos API works and not anything we have control over.
+* The Sonos speakers play about 4 seconds behind the radio. This is a limitation caused by the way that the local Sonos API works and not anything we have control over, unfortunately.
 * The skip buttons on the speakers and in the Sonos app scan to the previous or next station.
 * The Sonos app shows the frequency and station name, and the song from RDS.
 * If someone plays something else on the speakers, the script plays on the computer again.
@@ -294,9 +311,9 @@ Casting replaces the Sonos queue for the group. When you stop casting or quit, t
 
 * AirPlay plays to one device at a time.
 * The skip buttons on the device do not scan. Use the keys or the keyboard's media keys instead.
-* The device shows the station, and the song from RDS when casting starts. It does not update while the station plays.
+* The device shows the station and the song from RDS when casting starts. It does not update while the station plays.
 * Sonos speakers preserve their volume. Other AirPlay devices start at 30%.
-* A Sonos speaker that is in a group leaves the group while AirPlay plays. When casting stops, the script puts it back, if the `sonos` extra is installed.
+* A Sonos speaker that is in a group leaves the group while AirPlay plays. When casting stops, the script puts it back if the `sonos` extra is installed.
 
 The first time you cast, Windows or macOS may ask whether Python can use the network. Allow it (on Windows, for private networks), otherwise the speakers will not be able to reach the script.
 
@@ -304,9 +321,9 @@ The first time you cast, Windows or macOS may ask whether Python can use the net
 
 `airwaves --web` runs the radio with no terminal keyboard controls and serves a page that any browser on your network can use.
 
-This interface is far more user friendly if you aren't fond of the command line. It works equally well on mobile devices, and it lets you run Airwaves on a home server or a Raspberry Pi and listen anywhere.
+This interface is far more user friendly if you aren't fond of the command line. It works equally well on mobile devices, and it lets you run Airwaves on a home server or a Raspberry Pi and listen however (and from wherever) you want.
 
-It needs the `web` extra (see Installing).
+If you are running from source, make sure you grab the `web` extra (see Installing).
 
 ```
 uv run airwaves 97.9 --web
@@ -314,11 +331,13 @@ uv run airwaves 97.9 --web
 
 `airwaves` prints the address to open, such as `http://192.168.1.20:8000`. Use `--web 8080` for another port. If the port is in use, `airwaves` prints an error and exits.
 
-The page works like a radio's front panel. Every command is both a button in the UI and a key when a keyboard is connected.
+The page works like a radio's front panel, in that every command is both a button in the UI and a key when a keyboard is connected.
 
 <img src="docs/images/web-phone.png" width="390" alt="The web page on a phone-sized screen, showing 93.3 MHz HD2 of 2, Oldies 92.7, and the song Stevie Wonder - Signed, Sealed, Delivered (I'm Yours). The buttons are in two columns, with Pause and Mute in a bar at the bottom.">
 
 Short beeps play for key presses, while seeking, and at the end of a band. Settings (press S) turn each sound and spoken item on or off. The page speaks through a screen reader by default. If one is not running and you still want audio announcements, you can turn on Text to speech under Speech in Settings.
+
+Here are the keys you can press and what they do:
 
 | Key | Action |
 | --- | --- |
