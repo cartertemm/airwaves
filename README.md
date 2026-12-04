@@ -358,10 +358,6 @@ With more than one dongle, choose one with `--device N`, counting from 1. `--son
 
 To use the receiver from your own Python code, see [docs/api.md](docs/api.md).
 
-## Other commands
-
-The other commands (`radio-locator`, `zipsignal`, `tunein`, `iheart`, `streema`, and `broadcastify`) are unsupported for now. See [docs/other-commands.md](docs/other-commands.md).
-
 ## License
 
 GPL version 3 or later, because `airwaves` includes libnrsc5. The Windows, macOS, and Linux apps also include the [osmocom rtl-sdr](https://gitea.osmocom.org/sdr/rtl-sdr) dongle driver (GPL version 2 or later). See `LICENSE`.
